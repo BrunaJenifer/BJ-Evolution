@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2d2830">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="BJ Evolution">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="BJ Evolution">
+  <title>BJ Evolution</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icon-192.png" sizes="192x192" type="image/png">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="env.js" defer></script>
+</head>
+<body>
+  <div class="install-banner" id="installBanner" hidden>
+    <div>
+      <strong>Instalar no celular</strong>
+      <span id="installHint">Abra o BJ Evolution como app, com dados salvos localmente.</span>
+    </div>
+    <button class="secondary-action" type="button" id="installAppBtn">Instalar</button>
+    <button class="icon-button" type="button" id="dismissInstallBtn" aria-label="Fechar">×</button>
+  </div>
+  <div class="install-banner update-banner" id="updateBanner" hidden>
+    <div>
+      <strong>Uma nova versão do BJ Evolution está disponível.</strong>
+      <span>Atualize sem perder seus dados salvos.</span>
+    </div>
+    <button class="secondary-action" type="button" id="updateNowBtn">Atualizar agora</button>
+  </div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">BJ</div>
+        <div>
+          <h1>BJ Evolution</h1>
+          <p>Planejamento muda realidades.</p>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Navegação principal">
+        <button class="nav-item active" data-screen="dashboard">🏠 Hoje</button>
+        <button class="nav-item" data-screen="metricas">Métricas</button>
+        <button class="nav-item" data-screen="insights">Insights</button>
+        <button class="nav-item" data-screen="treinos">Treinos</button>
+        <button class="nav-item" data-screen="evolucao">Evolução Física</button>
+        <button class="nav-item" data-screen="pele">Recuperação & Glow</button>
+        <button class="nav-item" data-screen="coach">Coach IA</button>
+        <button class="nav-item" data-screen="rotina">Coach da Rotina</button>
+        <button class="nav-item" data-screen="habitos">Hábitos</button>
+        <button class="nav-item" data-screen="notificacoes">Notificações</button>
+        <button class="nav-item" data-screen="configuracoes">Configurações</button>
+      </nav>
+      <div class="profile-card">
+        <span>Bruna, 30 anos</span>
+        <strong>1,66 m • 69 kg</strong>
+        <small>L5-S1 em acompanhamento</small>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="todayLabel"></p>
+          <h2 id="screenTitle">🏠 Hoje</h2>
+        </div>
+        <div class="quote">Hoje eu faço o que a Bruna de 2027 faria.</div>
+      </header>
+
+      <section id="dashboard" class="screen active">
+        <div class="hero-panel today-brief">
+          <div id="todaySmartSummary" class="today-smart-summary"></div>
+          <div class="hero-actions">
+            <button class="primary-action" id="morningCheckinBtn">🌅 Check-in da Manhã</button>
+            <button class="secondary-action" id="nightCheckoutBtn">🌙 Encerrar o Dia</button>
+          </div>
+        </div>
+
+        <section class="panel weekly-panel">
+          <div class="panel-head">
+            <div>
+              <h3>Resumo da Semana</h3>
+              <p>A beleza é consequência da constância.</p>
+            </div>
+            <span class="soft-pill" id="weekRange"></span>
+            <button class="secondary-action" type="button" id="toggleWeeklySummaryBtn">Mostrar</button>
+          </div>
+          <div class="summary-grid collapsed" id="weeklySummary"></div>
+        </section>
+
+        <div class="metric-grid dashboard-metrics" id="dashboardMetricCards"></div>
+
+        <section class="panel chart-panel">
+          <div class="panel-head">
+            <div>
+              <h3>Gráficos</h3>
+              <p>Leituras rápidas para acompanhar tendência sem excesso.</p>
+            </div>
+            <span class="soft-pill">simples</span>
+          </div>
+          <div class="chart-grid" id="dashboardCharts">
+            <article><span>Peso</span><canvas id="chartWeight" width="360" height="180"></canvas></article>
+            <article><span>Cintura</span><canvas id="chartWaist" width="360" height="180"></canvas></article>
+            <article><span>Dor</span><canvas id="chartPainMini" width="360" height="180"></canvas></article>
+            <article><span>Sono</span><canvas id="chartSleep" width="360" height="180"></canvas></article>
+            <article><span>Água</span><canvas id="chartWater" width="360" height="180"></canvas></article>
+            <article><span>Cardio semanal</span><canvas id="chartCardioWeekly" width="360" height="180"></canvas></article>
+            <article><span>Cargas</span><canvas id="chartLoads" width="360" height="180"></canvas></article>
+            <article><span>Glow Score</span><canvas id="chartGlow" width="360" height="180"></canvas></article>
+            <article><span>Recovery Score</span><canvas id="chartRecovery" width="360" height="180"></canvas></article>
+          </div>
+        </section>
+
+        <section class="panel phase-panel">
+          <div class="panel-head">
+            <div>
+              <h3>Fase atual</h3>
+              <p>O app interpreta e sugere. A decisão continua sendo sua.</p>
+            </div>
+            <span class="soft-pill">sem avanço automático</span>
+          </div>
+          <div id="phaseStatus" class="phase-status"></div>
+        </section>
+
+        <section class="panel goals-panel">
+          <div class="panel-head">
+            <h3>Metas de hoje</h3>
+            <span class="soft-pill" id="goalProgressLabel">0%</span>
+          </div>
+          <div class="progress-grid" id="progressBars"></div>
+        </section>
+
+        <div class="two-column dashboard-secondary">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>Checklist do dia</h3>
+              <span class="soft-pill" id="habitProgress">0/12</span>
+            </div>
+            <div id="dashboardHabits" class="check-list"></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h3>Alertas inteligentes</h3>
+              <span class="soft-pill">assistente</span>
+            </div>
+            <div id="alerts" class="alerts"></div>
+          </section>
+        </div>
+
+        <section class="panel insights-panel">
+          <div class="panel-head">
+            <h3>Insights Inteligentes</h3>
+            <span class="soft-pill">automático</span>
+          </div>
+          <div id="weeklyInsights" class="insight-list"></div>
+        </section>
+
+        <section class="panel coach-card dashboard-coach-panel">
+          <div class="panel-head">
+            <div>
+              <h3>Coach IA</h3>
+              <p>Próxima melhor decisão, com calma e clareza.</p>
+            </div>
+            <button class="secondary-action" data-screen-jump="coach">Ver histórico</button>
+          </div>
+          <div id="coachLatest" class="coach-message"></div>
+        </section>
+
+        <section class="panel routine-card dashboard-routine-panel">
+          <div class="panel-head">
+            <div>
+              <h3>Coach da Rotina</h3>
+              <p>O essencial de hoje, sem excesso.</p>
+            </div>
+            <button class="secondary-action" data-screen-jump="rotina">Abrir</button>
+          </div>
+          <div id="routineDashboardMessage" class="coach-message routine-message"></div>
+        </section>
+      </section>
+
+      <section id="metricas" class="screen">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Métricas</h3>
+              <p>Registros rápidos para acompanhar saúde, evolução e recuperação.</p>
+            </div>
+            <span class="soft-pill">local</span>
+          </div>
+          <div class="metric-grid" id="metricsRegistry"></div>
+        </section>
+      </section>
+
+      <section id="insights" class="screen">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Insights Inteligentes</h3>
+              <p>Análise semanal com padrões, comparações e pequenas ações.</p>
+            </div>
+            <span class="soft-pill">3 a 5 insights</span>
+          </div>
+          <div id="intelligentInsights" class="insight-list"></div>
+        </section>
+      </section>
+
+      <section id="treinos" class="screen">
+        <div class="panel sequence-panel">
+          <div>
+            <p class="eyebrow">Sequência ativa</p>
+            <h3 id="sequenceTitle"></h3>
+            <p id="sequenceSubtitle"></p>
+          </div>
+          <button class="primary-action" id="completeWorkoutBtn">Concluir treino</button>
+        </div>
+        <div class="section-tools">
+          <div class="segmented" id="workoutTabs"></div>
+          <button class="secondary-action" id="addExerciseBtn">Adicionar exercício</button>
+        </div>
+        <div id="workoutSections" class="workout-stack"></div>
+      </section>
+
+      <section id="coluna" class="screen">
+        <div class="two-column">
+          <form class="panel form-panel" id="spineForm">
+            <div class="panel-head">
+              <h3>Registro de hoje</h3>
+              <button class="secondary-action" type="submit">Salvar</button>
+            </div>
+            <label>Dor lombar 0 a 10 <input name="lumbarPain" type="number" min="0" max="10" value="2"></label>
+            <label>Dor irradiada
+              <select name="radiation">
+                <option>nenhuma</option><option>glúteo</option><option>coxa</option><option>joelho</option><option>panturrilha</option><option>pé</option>
+              </select>
+            </label>
+            <div class="inline-fields">
+              <label><input name="numbness" type="checkbox"> Dormência</label>
+              <label><input name="legWeakness" type="checkbox"> Perna falhar</label>
+            </div>
+            <label>Tempo sentada até a dor pedir pausa <input name="sittingTime" placeholder="Ex: 45 min"></label>
+            <label>Observações <textarea name="notes" rows="4"></textarea></label>
+          </form>
+          <section class="panel">
+            <div class="panel-head">
+              <h3>Gráfico semanal da dor</h3>
+              <span class="soft-pill">0 a 10</span>
+            </div>
+            <canvas id="painChart" width="680" height="300"></canvas>
+          </section>
+        </div>
+        <div class="panel history-panel">
+          <h3>Histórico da coluna</h3>
+          <div id="spineHistory" class="history-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Monitor Inteligente da Coluna</h3>
+              <p>Padrões por treino e exercício, sempre como observação.</p>
+            </div>
+            <span class="soft-pill">prudente</span>
+          </div>
+          <div id="spineSmartInsights" class="insight-list"></div>
+        </div>
+      </section>
+
+      <section id="cardio" class="screen">
+        <div class="section-tools">
+          <div class="segmented" id="cardioTabs"></div>
+        </div>
+        <form class="panel form-panel" id="cardioForm">
+          <div class="panel-head">
+            <h3>Cardio da sequência</h3>
+            <button class="secondary-action" type="submit">Salvar alterações</button>
+          </div>
+          <div class="form-grid">
+            <label>Tipo <select name="type"><option>esteira</option><option>elíptico</option><option>bicicleta</option><option>escada</option></select></label>
+            <label>Tempo <input name="time"></label>
+            <label>Intensidade <input name="intensity"></label>
+            <label>Velocidade <input name="speed"></label>
+            <label>Inclinação <input name="incline"></label>
+          </div>
+          <label>Observação sobre lombar <textarea name="lumbarNote" rows="4"></textarea></label>
+          <button class="primary-action" type="button" id="completeCardioBtn">Registrar cardio de hoje</button>
+        </form>
+      </section>
+
+      <section id="evolucao" class="screen">
+        <div class="evolution-tabs segmented" id="evolutionTabs">
+          <button class="active" type="button" data-evolution-tab="corpo">Corpo</button>
+          <button type="button" data-evolution-tab="treino">Treino</button>
+          <button type="button" data-evolution-tab="cardio">Cardio</button>
+          <button type="button" data-evolution-tab="dor">Dor e Coluna</button>
+          <button type="button" data-evolution-tab="recuperacao">Recuperação</button>
+          <button type="button" data-evolution-tab="fotos">Fotos</button>
+        </div>
+        <section class="evolution-pane active" data-evolution-pane="corpo">
+        <form class="panel form-panel" id="bodyForm">
+          <div class="panel-head">
+            <h3>Registro mensal</h3>
+            <button class="secondary-action" type="submit">Salvar mês</button>
+          </div>
+          <div class="form-grid">
+            <label>Mês <input name="month" type="month"></label>
+            <label>Peso <input name="weight" type="number" step="0.1"></label>
+            <label>Cintura <input name="waist" type="number" step="0.1"></label>
+            <label>Quadril <input name="hip" type="number" step="0.1"></label>
+            <label>Coxa <input name="thigh" type="number" step="0.1"></label>
+            <label>Braço <input name="arm" type="number" step="0.1"></label>
+          </div>
+          <label>Fotos <input name="photos" placeholder="Registro antigo preservado"></label>
+          <label>Observações <textarea name="notes" rows="4"></textarea></label>
+        </form>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Medidas</h3>
+            <span class="soft-pill">mensal</span>
+          </div>
+          <canvas id="bodyChart" width="900" height="320"></canvas>
+          <div id="bodyHistory" class="history-list"></div>
+        </div>
+        </section>
+        <section class="evolution-pane" data-evolution-pane="treino">
+          <div class="panel"><div class="panel-head"><h3>Cargas e Treinos</h3><span class="soft-pill">automático</span></div><div id="evolutionTraining" class="insight-list"></div></div>
+        </section>
+        <section class="evolution-pane" data-evolution-pane="cardio">
+          <div class="panel"><div class="panel-head"><h3>Cardio dos Treinos</h3><span class="soft-pill">sem duplicidade</span></div><div id="evolutionCardio" class="summary-grid"></div></div>
+        </section>
+        <section class="evolution-pane" data-evolution-pane="dor">
+          <div class="panel"><div class="panel-head"><h3>Dor e Coluna</h3><span class="soft-pill">histórico preservado</span></div><div id="evolutionSpine" class="insight-list"></div></div>
+        </section>
+        <section class="evolution-pane" data-evolution-pane="recuperacao">
+          <div class="panel"><div class="panel-head"><h3>Recuperação</h3><span class="soft-pill">sono • glow • recovery</span></div><div id="evolutionRecovery" class="summary-grid"></div></div>
+        </section>
+        <section class="evolution-pane" data-evolution-pane="fotos">
+          <div class="panel">
+            <div class="panel-head">
+              <div><h3>Fotos de Evolução</h3><p>Mensal, com mesma luz, distância, posição e roupa semelhante.</p></div>
+              <button class="secondary-action" type="button" id="addEvolutionPhotoBtn">Adicionar foto</button>
+            </div>
+            <div id="photoTimeline" class="photo-timeline"></div>
+          </div>
+        </section>
+      </section>
+
+      <section id="pele" class="screen">
+        <form class="panel form-panel" id="skinForm">
+          <div class="panel-head">
+            <div>
+              <h3>✨ Recuperação & Glow</h3>
+              <p>A beleza é consequência da constância.</p>
+            </div>
+            <button class="secondary-action" type="submit">Salvar avaliação mensal</button>
+          </div>
+          <div class="glow-score-card">
+            <span>✨ Glow Score</span>
+            <strong id="glowScoreValue">0</strong>
+            <small id="glowScoreLabel">Bom</small>
+          </div>
+          <div class="form-grid">
+            <label>Mês <input name="month" type="month"></label>
+            <label>Brilho/viço <select name="shine"></select><small>1 muito baixo • 5 excelente</small></label>
+            <label>Elasticidade/firmeza <select name="elasticity"></select><small>1 muito baixa • 5 excelente</small></label>
+            <label>Hidratação percebida <select name="hydration"></select><small>1 muito ressecada • 5 bem hidratada</small></label>
+            <label>Oleosidade <select name="oil"></select><small>1 nenhuma • 5 muito alta</small></label>
+            <label>Acne <select name="acne"></select><small>1 nenhuma • 5 muito alta</small></label>
+            <label>Sensibilidade/irritação <select name="sensitivity"></select><small>1 nenhuma • 5 muito alta</small></label>
+          </div>
+          <label>Observações <textarea name="notes" rows="4"></textarea></label>
+        </form>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Glow semanal</h3>
+            <span class="soft-pill">automático</span>
+          </div>
+          <canvas id="skinChart" width="900" height="320"></canvas>
+          <div id="skinHistory" class="history-list"></div>
+        </div>
+      </section>
+
+      <section id="coach" class="screen">
+        <section class="panel coach-card">
+          <div class="panel-head">
+            <div>
+              <h3>Coach IA</h3>
+              <p>Treinador pessoal, fisiologista e coach de hábitos.</p>
+            </div>
+            <div class="routine-actions">
+              <button class="secondary-action" id="newCoachConversationBtn">Nova conversa</button>
+              <button class="secondary-action" id="exportCoachBtn">Exportar resumo</button>
+              <button class="secondary-action" id="generateCoachBtn">Gerar orientação</button>
+            </div>
+          </div>
+          <div id="coachCurrent" class="coach-message"></div>
+        </section>
+        <section class="panel coach-conversation-panel">
+          <div class="panel-head">
+            <div>
+              <h3>Conversa com Coach IA</h3>
+              <p id="coachModeStatus">Modo local ativo.</p>
+            </div>
+            <span class="soft-pill" id="coachConversationId">local</span>
+          </div>
+          <div class="coach-day-context" id="coachDayContext"></div>
+          <div id="coachConversation" class="coach-thread"></div>
+          <div class="quick-suggestions" id="coachQuickSuggestions">
+            <button type="button">Posso aumentar a carga?</button>
+            <button type="button">Como ajustar o treino hoje?</button>
+            <button type="button">Resuma minha semana.</button>
+            <button type="button">O que pode ter aumentado minha dor?</button>
+            <button type="button">Como está minha recuperação?</button>
+          </div>
+          <form id="coachChatForm" class="coach-chat-form">
+            <input name="message" autocomplete="off" placeholder="Escreva para o Coach IA">
+            <button class="primary-action" type="submit">Enviar</button>
+          </form>
+          <div id="coachLoading" class="loading-line" hidden>Coach analisando com calma...</div>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <h3>Histórico do Coach</h3>
+            <span class="soft-pill">mensagens curtas</span>
+          </div>
+          <div id="coachHistory" class="history-list"></div>
+        </section>
+      </section>
+
+      <section id="rotina" class="screen">
+        <section class="panel routine-card">
+          <div class="panel-head">
+            <div>
+              <h3>Coach da Rotina</h3>
+              <p>Constância com uma missão curta para hoje.</p>
+            </div>
+            <div class="routine-actions">
+              <button class="secondary-action" id="routineMorningBtn">Mensagem da manhã</button>
+              <button class="secondary-action" id="routineEveningBtn">Reflexão da noite</button>
+            </div>
+          </div>
+          <div id="routineMainMessage" class="coach-message routine-message"></div>
+        </section>
+      </section>
+
+      <section id="habitos" class="screen">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Hábitos de hoje</h3>
+              <p>Apenas ações concluídas. Métricas ficam no Hoje.</p>
+            </div>
+            <button class="secondary-action" id="clearHabitsBtn">Limpar dia</button>
+          </div>
+          <div id="habitsFull" class="habit-grid"></div>
+        </div>
+      </section>
+
+      <section id="notificacoes" class="screen">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Notificações</h3>
+              <p>Push real via Firebase Cloud Messaging, com fallback local enquanto o backend não estiver conectado.</p>
+            </div>
+            <div class="routine-actions">
+              <button class="primary-action" type="button" id="requestNotificationBtn">Ativar notificações</button>
+              <button class="secondary-action" type="button" id="sendTestPushBtn">Enviar teste</button>
+            </div>
+          </div>
+          <div class="notification-status" id="notificationStatus"></div>
+          <div class="notification-diagnostics" id="notificationDiagnostics"></div>
+          <div class="notification-list" id="notificationSettings"></div>
+        </section>
+      </section>
+      <section id="configuracoes" class="screen">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>Configurações</h3>
+              <p>Backup, atualização do PWA e sincronização futura.</p>
+            </div>
+            <span class="soft-pill" id="appVersionLabel">versão</span>
+          </div>
+          <div id="settingsPanel" class="settings-grid"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="exerciseDialog">
+    <form method="dialog" id="exerciseForm" class="dialog-body">
+      <div class="panel-head">
+        <h3>Editar exercício</h3>
+        <button class="icon-button" value="cancel" aria-label="Fechar">×</button>
+      </div>
+      <input type="hidden" name="workoutId">
+      <input type="hidden" name="id">
+      <div class="form-grid">
+        <label>Bloco <select name="section"><option>Check-in</option><option>Aquecimento</option><option>Mobilidade/ativação</option><option>Musculação</option><option>Punho</option><option>Core</option><option>Cardio</option><option>Desaquecimento</option><option>Check-out</option></select></label>
+        <label>Nome <input name="name" required></label>
+        <label>Objetivo <input name="objective"></label>
+        <label>Músculos trabalhados <input name="musclesText"></label>
+        <label>Séries <input name="sets"></label>
+        <label>Repetições ou tempo <input name="reps"></label>
+        <label>Descanso <input name="rest"></label>
+        <label>RPE alvo <input name="targetRpe"></label>
+        <label>Segurança lombar <select name="safety"><option value="green">verde</option><option value="yellow">amarelo</option><option value="red">vermelho</option></select></label>
+      </div>
+      <label>Vídeo ou imagem <input name="media"></label>
+      <label>Imagem demonstrativa opcional <input name="image"></label>
+      <label>Execução passo a passo <textarea name="execution" rows="4"></textarea></label>
+      <label>Principais erros <textarea name="commonErrors" rows="3"></textarea></label>
+      <label>Observação técnica <textarea name="note" rows="3"></textarea></label>
+      <div class="dialog-actions">
+        <button class="danger-action" type="button" id="deleteExerciseBtn">Excluir</button>
+        <button class="primary-action" value="default" type="submit">Salvar exercício</button>
+      </div>
+    </form>
+  </dialog>
+
+  <button class="fab" id="fabButton" aria-label="Adicionar registro">+</button>
+  <div class="fab-menu" id="fabMenu" hidden>
+    <button data-modal="water">Registrar Água</button>
+    <button data-modal="sleep">Registrar Sono</button>
+    <button data-modal="weight">Registrar Peso</button>
+    <button data-modal="measurements">Registrar Medidas</button>
+    <button data-modal="pain">Dor ou sintoma</button>
+    <button data-modal="energy">Registrar Energia</button>
+    <button data-modal="mood">Registrar Humor</button>
+    <button data-modal="extraActivity">Registrar atividade extra</button>
+    <button data-modal="nutrition">Registrar Alimentação</button>
+    <button data-modal="photos">Fotos</button>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Navegação principal mobile">
+    <button class="bottom-nav-item active" type="button" data-screen="dashboard"><span>🏠</span><small>Hoje</small></button>
+    <button class="bottom-nav-item" type="button" data-screen="evolucao"><span>📊</span><small>Evolução</small></button>
+    <button class="bottom-nav-item" type="button" data-screen="treinos"><span>🏋️</span><small>Treino</small></button>
+    <button class="bottom-nav-item" type="button" data-screen="coach"><span>🤖</span><small>Coach IA</small></button>
+    <button class="bottom-nav-item" type="button" data-more-toggle><span>☰</span><small>Mais</small></button>
+  </nav>
+
+  <div class="mobile-more-sheet" id="mobileMoreSheet" hidden>
+    <div class="sheet-handle"></div>
+    <button type="button" data-screen="metricas">Métricas</button>
+    <button type="button" data-screen="pele">Recuperação & Glow</button>
+    <button type="button" data-screen="habitos">Hábitos</button>
+    <button type="button" data-screen="notificacoes">Notificações</button>
+    <button type="button" data-screen="configuracoes">Configurações</button>
+    <button type="button" id="mobileExportBtn">Exportar dados</button>
+  </div>
+
+  <dialog id="entryDialog">
+    <form method="dialog" id="entryForm" class="dialog-body">
+      <div class="panel-head">
+        <h3 id="entryTitle">Registro</h3>
+        <button class="icon-button" value="cancel" aria-label="Fechar">×</button>
+      </div>
+      <div id="entryContent"></div>
+      <div class="dialog-actions">
+        <button class="secondary-action" value="cancel" type="button" id="entryCancelBtn">Cancelar</button>
+        <button class="primary-action" value="default" type="submit">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
